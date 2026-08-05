@@ -1,0 +1,482 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Social Media AI Agent</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    background: #f0f2f5;
+    color: #1f2328;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  header {
+    background: #1f2328;
+    color: #fff;
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: #3b82d4;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { width: 18px; height: 18px; fill: #fff; }
+  header h1 { font-size: 16px; font-weight: 600; letter-spacing: .3px; }
+  .badge {
+    margin-left: auto;
+    background: #3b82d4;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    letter-spacing: .4px;
+  }
+
+  /* ── Layout ── */
+  .container {
+    max-width: 900px;
+    width: 100%;
+    margin: 28px auto;
+    padding: 0 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #57606a;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin-bottom: 14px;
+  }
+
+  /* ── Platform tabs ── */
+  .platform-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .platform-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1.5px solid #e5e7eb;
+    background: #f7f8fa;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+    color: #1f2328;
+  }
+  .platform-tab .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .platform-tab:hover { border-color: #3b82d4; background: #eff6ff; }
+  .platform-tab.active { border-color: #3b82d4; background: #eff6ff; color: #3b82d4; font-weight: 600; }
+
+  .dot-twitter   { background: #1d9bf0; }
+  .dot-instagram { background: #e1306c; }
+  .dot-linkedin  { background: #0a66c2; }
+  .dot-facebook  { background: #1877f2; }
+  .dot-tiktok    { background: #000; }
+
+  /* ── Task selector ── */
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .task-btn {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid #e5e7eb;
+    background: #f7f8fa;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color .15s, background .15s;
+    color: #1f2328;
+    line-height: 1.4;
+  }
+  .task-btn:hover { border-color: #3b82d4; background: #eff6ff; }
+  .task-btn.active { border-color: #3b82d4; background: #3b82d4; color: #fff; }
+  .task-btn .task-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+
+  /* ── Input area ── */
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .input-wrap { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .input-label { font-size: 12px; font-weight: 600; color: #57606a; }
+  textarea {
+    width: 100%;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 90px;
+    color: #1f2328;
+    background: #f7f8fa;
+    transition: border-color .15s;
+    line-height: 1.6;
+  }
+  textarea:focus { outline: none; border-color: #3b82d4; background: #fff; }
+  textarea::placeholder { color: #9ca3af; }
+
+  .tone-select {
+    padding: 8px 12px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #f7f8fa;
+    color: #1f2328;
+    cursor: pointer;
+    min-width: 130px;
+  }
+  .tone-select:focus { outline: none; border-color: #3b82d4; }
+
+  .generate-btn {
+    padding: 10px 22px;
+    background: #3b82d4;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s, transform .1s;
+    height: 42px;
+  }
+  .generate-btn:hover { background: #2563b0; }
+  .generate-btn:active { transform: scale(.97); }
+  .generate-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+  /* ── Output area ── */
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .output-actions { display: flex; gap: 8px; }
+  .action-btn {
+    padding: 5px 12px;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    background: #f7f8fa;
+    color: #1f2328;
+    transition: border-color .15s, background .15s;
+  }
+  .action-btn:hover { border-color: #3b82d4; background: #eff6ff; color: #3b82d4; }
+  .action-btn.copied { border-color: #16a34a; background: #f0fdf4; color: #16a34a; }
+
+  .output-box {
+    background: #f7f8fa;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px 20px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: #1f2328;
+    min-height: 120px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    position: relative;
+  }
+  .output-box.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  /* ── Typing animation ── */
+  .typing-cursor::after {
+    content: '▍';
+    display: inline-block;
+    animation: blink .6s step-end infinite;
+    color: #3b82d4;
+    margin-left: 2px;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── Hashtag pills ── */
+  .hashtag-section { margin-top: 14px; }
+  .hashtag-label { font-size: 12px; font-weight: 600; color: #57606a; margin-bottom: 8px; }
+  .hashtag-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    padding: 4px 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 20px;
+    font-size: 12px;
+    color: #3b82d4;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .pill:hover { background: #dbeafe; }
+
+  /* ── History ── */
+  .history-list { display: flex; flex-direction: column; gap: 8px; }
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .history-item:hover { border-color: #3b82d4; background: #eff6ff; }
+  .history-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .history-text { flex: 1; font-size: 13px; color: #1f2328; }
+  .history-text strong { font-weight: 600; }
+  .history-meta { font-size: 11px; color: #9ca3af; flex-shrink: 0; }
+  .history-empty { font-size: 13px; color: #9ca3af; font-style: italic; text-align: center; padding: 14px 0; }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    flex: 1;
+    min-width: 120px;
+    background: #f7f8fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px 16px;
+    text-align: center;
+  }
+  .stat-value { font-size: 22px; font-weight: 700; color: #3b82d4; }
+  .stat-label { font-size: 11px; color: #57606a; margin-top: 2px; }
+
+  /* ── Char counter ── */
+  .char-info {
+    display: flex;
+    justify-content: flex-end;
+    font-size: 11px;
+    color: #9ca3af;
+    margin-top: 4px;
+  }
+  .char-warn { color: #f59e0b; }
+  .char-over { color: #ef4444; }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: #9ca3af;
+    border-top: 1px solid #e5e7eb;
+    margin-top: auto;
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">
+    <svg><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93V18c0-.55-.45-1-1-1s-1 .45-1 1v1.93C7.06 19.48 4.52 16.94 4.07 13H6c.55 0 1-.45 1-1s-.45-1-1-1H4.07C4.52 7.06 7.06 4.52 11 4.07V6c0 .55.45 1 1 1s1-.45 1-1V4.07C16.94 4.52 19.48 7.06 19.93 11H18c-.55 0-1 .45-1 1s.45 1 1 1h1.93c-.45 3.94-2.99 6.48-6.93 6.93z"></path></svg>
+  </div>
+  <h1>Social Media AI Agent</h1>
+  <span class="badge">AI POWERED</span>
+</header>
+
+<div class="container">
+
+  
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-value" id="stat-posts">0</div>
+      <div class="stat-label">Posts Generated</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-hashtags">0</div>
+      <div class="stat-label">Hashtags Created</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-tasks">0</div>
+      <div class="stat-label">Tasks Completed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="stat-words">0</div>
+      <div class="stat-label">Words Written</div>
+    </div>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-title">Choose Platform</div>
+    <div class="platform-tabs">
+      <div class="platform-tab active" data-platform="Twitter/X">
+        <span class="dot dot-twitter"></span> Twitter / X
+      </div>
+      <div class="platform-tab" data-platform="Instagram">
+        <span class="dot dot-instagram"></span> Instagram
+      </div>
+      <div class="platform-tab" data-platform="LinkedIn">
+        <span class="dot dot-linkedin"></span> LinkedIn
+      </div>
+      <div class="platform-tab" data-platform="Facebook">
+        <span class="dot dot-facebook"></span> Facebook
+      </div>
+      <div class="platform-tab" data-platform="TikTok">
+        <span class="dot dot-tiktok"></span> TikTok
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-title">Choose Task</div>
+    <div class="task-grid">
+      <div class="task-btn active" data-task="Write Post">
+        <span class="task-icon">✍️</span>Write Post
+      </div>
+      <div class="task-btn" data-task="Generate Hashtags">
+        <span class="task-icon">#️⃣</span>Hashtags
+      </div>
+      <div class="task-btn" data-task="Write Caption">
+        <span class="task-icon">🖼️</span>Caption
+      </div>
+      <div class="task-btn" data-task="Content Ideas">
+        <span class="task-icon">💡</span>Content Ideas
+      </div>
+      <div class="task-btn" data-task="Reply / Comment">
+        <span class="task-icon">💬</span>Reply
+      </div>
+      <div class="task-btn" data-task="Bio / About">
+        <span class="task-icon">👤</span>Bio / About
+      </div>
+      <div class="task-btn" data-task="Ad Copy">
+        <span class="task-icon">📢</span>Ad Copy
+      </div>
+      <div class="task-btn" data-task="Story Script">
+        <span class="task-icon">📖</span>Story Script
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-title">Your Input</div>
+    <div class="input-row">
+      <div class="input-wrap">
+        <label class="input-label">Topic / Brief / Context</label>
+        <textarea id="user-input"></textarea>
+        <div class="char-info"><span id="char-count">0</span> chars</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap">
+      <div>
+        <div class="input-label" style="margin-bottom:5px">Tone</div>
+        <select class="tone-select" id="tone-select">
+          <option>Professional</option>
+          <option>Casual</option>
+          <option>Humorous</option>
+          <option>Inspirational</option>
+          <option>Urgent</option>
+          <option>Educational</option>
+          <option>Conversational</option>
+        </select>
+      </div>
+      <button class="generate-btn" id="generate-btn" style="margin-top:19px">⚡ Generate</button>
+    </div>
+  </div>
+
+  
+  <div class="card">
+    <div class="output-header">
+      <div class="card-title" style="margin-bottom:0">Generated Output</div>
+      <div class="output-actions">
+        <button class="action-btn" id="copy-btn">📋 Copy</button>
+        <button class="action-btn" id="regen-btn">🔄 Regenerate</button>
+        <button class="action-btn" id="save-btn">💾 Save</button>
+      </div>
+    </div>
+    <div class="output-box empty" id="output-box">Output will appear here…</div>
+    <div class="hashtag-section" id="hashtag-section" style="display:none">
+      <div class="hashtag-label">Suggested Hashtags (click to copy)</div>
+      <div class="hashtag-pills" id="hashtag-pills"></div>
+    </div>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-title">Recent History</div>
+    <div class="history-list" id="history-list">
+      <div class="history-empty">No history yet. Generate your first post!</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Made with IBM Bob</footer>
+
+<script>
+  window.wxOConfiguration = {
+    orchestrationID: "cb538a3535594329833a581bee8d9d99_2c74f548-0e10-4605-a0af-a2c650924348",
+    hostURL: "https://au-syd.watson-orchestrate.cloud.ibm.com",
+    rootElementID: "root",
+    deploymentPlatform: "ibmcloud",
+    crn: "crn:v1:bluemix:public:watsonx-orchestrate:au-syd:a/cb538a3535594329833a581bee8d9d99:2c74f548-0e10-4605-a0af-a2c650924348::",
+    chatOptions: {
+        agentId: "207987c2-2abb-43e2-939d-64873fbb7427", 
+    }
+  };
+  setTimeout(function () {
+    const script = document.createElement('script');
+    script.src = `${window.wxOConfiguration.hostURL}/wxochat/wxoLoader.js?embed=true`;
+    script.addEventListener('load', function () {
+        wxoLoader.init();
+    });
+    document.head.appendChild(script);
+  }, 0);                     
+</script>
+</body>
+</html>
